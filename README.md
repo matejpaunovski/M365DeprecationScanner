@@ -11,7 +11,7 @@ Scans your scripts for retired and deprecated Microsoft 365, Entra ID and Azure 
 [![PowerShell Gallery](https://img.shields.io/powershellgallery/v/M365DeprecationScanner?label=PSGallery)](https://www.powershellgallery.com/packages/M365DeprecationScanner)
 ![PowerShell 5.1 | 7+](https://img.shields.io/badge/PowerShell-5.1%20%7C%207%2B-5391FE)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
-[![Mentioned in Awesome PowerShell Modules](https://awesome.re/mentioned-badge.svg)](https://github.com)
+[![Mentioned in Awesome PowerShell Modules](https://awesome.re/mentioned-badge.svg)](https://github.com/markwragg/awesome-powershell-modules#readme)
 
 [How to use](#how-to-use) · [VS Code](#2-in-vs-code) · [GitHub Action](#3-in-cicd-github-action) · [Rule catalog](docs/rules.md) · [Deutsch](README.de.md)
 
