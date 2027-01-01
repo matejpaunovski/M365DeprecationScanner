@@ -115,11 +115,11 @@ More details: [Getting started guide](docs/getting-started.md).
 |---|---|
 | **MSOnline** | `Connect-MsolService` → `Connect-MgGraph`, `Get-MsolUser` → `Get-MgUser` |
 | **AzureAD / AzureADPreview** | `Connect-AzureAD` → `Connect-MgGraph`, `Get-AzureADGroupMember` → `Get-MgGroupMember` |
-| **Exchange Online** | `Connect-ExchangeOnline -UseRPSSession`, `Get-MessageTrace` → `Get-MessageTraceV2`, `Search-AdminAuditLog` |
+| **Exchange Online** | `Connect-ExchangeOnline -UseRPSSession` / `-Credential`, `Get-MessageTrace` → `Get-MessageTraceV2`, `Search-AdminAuditLog`, EWS endpoint |
 | **Azure AD Graph** | `https://graph.windows.net/...` → `https://graph.microsoft.com/...` |
 | **AzureRM** | `Login-AzureRmAccount` → `Connect-AzAccount`, `Get-AzureRm*` → `Get-Az*` |
-| **Microsoft Graph SDK v1** | `Select-MgProfile` → `Microsoft.Graph.Beta` module |
-| **Teams, SharePoint** | `SkypeOnlineConnector`, `New-CsOnlineSession`, `SharePointPnPPowerShellOnline`, `Connect-PnPOnline -ClientSecret` (ACS) |
+| **Microsoft Graph SDK** | `Select-MgProfile` → `Microsoft.Graph.Beta` module, `*-MgBetaPrivilegedAccess*` → PIM iteration 3 cmdlets |
+| **Teams, SharePoint** | `SkypeOnlineConnector`, `Get-CsOnlineVoiceUser` → `Get-CsOnlineUser`, `SharePointPnPPowerShellOnline`, `Connect-PnPOnline -ClientSecret` (ACS), `SharePointOnlineCredentials` |
 
 It understands PowerShell, it does not just grep. It detects:
 

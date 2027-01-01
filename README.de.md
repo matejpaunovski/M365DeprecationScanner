@@ -77,11 +77,11 @@ Mehr dazu: [Getting started](docs/getting-started.md) (Englisch).
 |---|---|
 | **MSOnline** | `Connect-MsolService` → `Connect-MgGraph`, `Get-MsolUser` → `Get-MgUser` |
 | **AzureAD / AzureADPreview** | `Connect-AzureAD` → `Connect-MgGraph`, `Get-AzureADGroupMember` → `Get-MgGroupMember` |
-| **Exchange Online** | `Connect-ExchangeOnline -UseRPSSession` → ohne `-UseRPSSession`, `Get-MessageTrace` → `Get-MessageTraceV2`, `Search-AdminAuditLog` → `Search-UnifiedAuditLog` |
+| **Exchange Online** | `Connect-ExchangeOnline -UseRPSSession` → ohne `-UseRPSSession`, `-Credential` → App-only-Anmeldung, EWS → Microsoft Graph, `Get-MessageTrace` → `Get-MessageTraceV2`, `Search-AdminAuditLog` → `Search-UnifiedAuditLog` |
 | **Azure AD Graph** | `https://graph.windows.net/...` → `https://graph.microsoft.com/...` |
 | **AzureRM** | `Login-AzureRmAccount` → `Connect-AzAccount`, `Get-AzureRm*` → `Get-Az*` |
-| **Microsoft Graph SDK v1** | `Select-MgProfile` → Modul `Microsoft.Graph.Beta` |
-| **Teams, SharePoint** | `SkypeOnlineConnector` → `MicrosoftTeams`, `SharePointPnPPowerShellOnline` → `PnP.PowerShell` |
+| **Microsoft Graph SDK** | `Select-MgProfile` → Modul `Microsoft.Graph.Beta`, `*-MgBetaPrivilegedAccess*` → PIM-Iteration-3-Cmdlets |
+| **Teams, SharePoint** | `SkypeOnlineConnector` → `MicrosoftTeams`, `Get-CsOnlineVoiceUser` → `Get-CsOnlineUser`, `SharePointPnPPowerShellOnline` → `PnP.PowerShell`, `SharePointOnlineCredentials` → Entra-ID-App mit Zertifikat |
 
 Der Scanner versteht PowerShell, er macht kein einfaches Textsuchen. Er erkennt:
 
