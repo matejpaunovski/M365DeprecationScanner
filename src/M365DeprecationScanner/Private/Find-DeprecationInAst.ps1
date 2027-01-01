@@ -7,7 +7,8 @@ function Find-DeprecationInAst {
           * Command       - every command invocation (Get-MsolUser, MSOnline\Get-MsolUser, ...)
           * Parameter     - parameters on a command (Connect-ExchangeOnline -UseRPSSession)
           * Module        - Import-Module / Install-Module / #Requires -Modules / using module
-          * StringLiteral - string literals such as URLs ('https://graph.windows.net/...')
+          * StringLiteral - string literals such as URLs ('https://graph.windows.net/...') and
+                            type literals ([Some.Type]::new(), [Some.Type]$x)
         Comments are never flagged. Suppression comments (m365ds-ignore...) are honoured when tokens are passed.
     #>
     [CmdletBinding()]
@@ -79,13 +80,15 @@ function Find-DeprecationInAstUnsorted {
     # node, so a single pass is much faster than one FindAll per node type on large scripts.
     $commandAsts = New-Object System.Collections.Generic.List[object]
     $usingAsts = New-Object System.Collections.Generic.List[object]
-    $stringAsts = New-Object System.Collections.Generic.List[object]
+    $literalAsts = New-Object System.Collections.Generic.List[object]
     $hashtableAsts = New-Object System.Collections.Generic.List[object]
     $nodes = $Ast.FindAll({
             param($node)
             $node -is [System.Management.Automation.Language.CommandAst] -or
             $node -is [System.Management.Automation.Language.StringConstantExpressionAst] -or
             $node -is [System.Management.Automation.Language.ExpandableStringExpressionAst] -or
+            $node -is [System.Management.Automation.Language.TypeExpressionAst] -or
+            $node -is [System.Management.Automation.Language.TypeConstraintAst] -or
             $node -is [System.Management.Automation.Language.UsingStatementAst] -or
             $node -is [System.Management.Automation.Language.HashtableAst]
         }, $true)
@@ -93,7 +96,7 @@ function Find-DeprecationInAstUnsorted {
         if ($node -is [System.Management.Automation.Language.CommandAst]) { $commandAsts.Add($node) }
         elseif ($node -is [System.Management.Automation.Language.UsingStatementAst]) { $usingAsts.Add($node) }
         elseif ($node -is [System.Management.Automation.Language.HashtableAst]) { $hashtableAsts.Add($node) }
-        else { $stringAsts.Add($node) }
+        else { $literalAsts.Add($node) }
     }
 
     # --- Commands, parameters and module-loading commands -------------------------------
@@ -216,10 +219,17 @@ function Find-DeprecationInAstUnsorted {
         }
     }
 
-    # --- String literals (endpoints, URLs) ---------------------------------------------------
+    # --- String literals (endpoints, URLs) and type literals ([Some.Type]) --------------------
     if ($stringRules.Count -gt 0) {
-        foreach ($stringAst in $stringAsts) {
-            $value = $stringAst.Value
+        foreach ($literalAst in $literalAsts) {
+            # Types are matched by name, without the brackets: [Some.Type]::new() -> Some.Type
+            if ($literalAst -is [System.Management.Automation.Language.TypeExpressionAst] -or
+                $literalAst -is [System.Management.Automation.Language.TypeConstraintAst]) {
+                $value = $literalAst.TypeName.FullName
+            }
+            else {
+                $value = $literalAst.Value
+            }
             if ([string]::IsNullOrEmpty($value)) {
                 continue
             }
@@ -230,23 +240,23 @@ function Find-DeprecationInAstUnsorted {
                     $match = $rule.Regex.Match($value)
                 }
                 catch [System.Text.RegularExpressions.RegexMatchTimeoutException] {
-                    Write-Warning "Rule $($rule.Id): regular expression timed out on a string at line $($stringAst.Extent.StartLineNumber); skipped."
+                    Write-Warning "Rule $($rule.Id): regular expression timed out on a string or type name at line $($literalAst.Extent.StartLineNumber); skipped."
                 }
                 if (-not ($match -and $match.Success)) {
                     continue
                 }
-                # Only strings that match pay for these checks (most strings match nothing).
+                # Only literals that match pay for these checks (most literals match nothing).
                 if (-not $skipChecked) {
                     $skipChecked = $true
                     # The command name itself (Get-Foo) is also a StringConstantExpressionAst - skip it.
-                    $parent = $stringAst.Parent
-                    $isCommandName = $parent -is [System.Management.Automation.Language.CommandAst] -and [object]::ReferenceEquals($parent.CommandElements[0], $stringAst)
-                    # Strings nested inside "...$('x')..." are already covered by the outer expandable string.
-                    if ($isCommandName -or (Test-InsideExpandableString -Ast $stringAst)) {
+                    $parent = $literalAst.Parent
+                    $isCommandName = $parent -is [System.Management.Automation.Language.CommandAst] -and [object]::ReferenceEquals($parent.CommandElements[0], $literalAst)
+                    # Literals nested inside "...$('x')..." are already covered by the outer expandable string.
+                    if ($isCommandName -or (Test-InsideExpandableString -Ast $literalAst)) {
                         break
                     }
                 }
-                & $emit $rule $stringAst.Extent $match.Value
+                & $emit $rule $literalAst.Extent $match.Value
             }
         }
     }

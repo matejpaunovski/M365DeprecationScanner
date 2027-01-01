@@ -28,7 +28,7 @@
           "pattern": "^[A-Z]{2,8}\\d{4}$"
         },
         "kind": {
-          "description": "Command = a cmdlet/function name. Parameter = a parameter on a specific command. Module = Import-Module / Install-Module / #Requires -Modules. StringLiteral = a regex matched against string literals (URLs, endpoints).",
+          "description": "Command = a cmdlet/function name. Parameter = a parameter on a specific command. Module = Import-Module / Install-Module / #Requires -Modules. StringLiteral = a regex matched against string literals (URLs, endpoints) and type names ([Some.Type]).",
           "type": "string",
           "enum": ["Command", "Parameter", "Module", "StringLiteral"]
         },

@@ -7,6 +7,10 @@ Rule database changes (new or corrected rules) are listed under **Rules**.
 
 ## [Unreleased]
 
+### Changed
+
+- `StringLiteral` rules now also match type literals: `[Some.Type]::new()`, casts (`[Some.Type]$value`), typed variables and parameters, and `-is` / `-as` checks. Before, a rule for a .NET class only found `New-Object Some.Type`. Custom `StringLiteral` rules with a broad pattern can report additional findings.
+
 ## [0.4.0] - 2027-01-01
 
 ### Rules

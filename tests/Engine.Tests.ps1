@@ -129,6 +129,65 @@ Describe 'String literal rules' {
     }
 }
 
+Describe 'String literal rules on type literals' {
+    It 'finds <Description>' -ForEach @(
+        @{ Description = 'a constructor call'; Code = '$c = [Contoso.Client.OldCredentials]::new($u, $p)'; Column = 6 }
+        @{ Description = 'a type name without namespace'; Code = '$c = [OldCredentials]::new($u, $p)'; Column = 6 }
+        @{ Description = 'any casing'; Code = '$c = [contoso.client.OLDCREDENTIALS]::new($u, $p)'; Column = 6 }
+        @{ Description = 'a cast'; Code = '$c = [Contoso.Client.OldCredentials]$value'; Column = 6 }
+        @{ Description = 'a typed variable'; Code = '[Contoso.Client.OldCredentials]$c = $value'; Column = 1 }
+        @{ Description = 'a type test'; Code = '$c -is [Contoso.Client.OldCredentials]'; Column = 8 }
+        @{ Description = 'a typed parameter'; Code = 'param([Contoso.Client.OldCredentials]$Credential)'; Column = 7 }
+        @{ Description = 'an array type'; Code = '$c = [Contoso.Client.OldCredentials[]]$values'; Column = 6 }
+        @{ Description = 'a generic type argument'; Code = '$c = [System.Collections.Generic.List[Contoso.Client.OldCredentials]]::new()'; Column = 6 }
+        @{ Description = 'an assembly-qualified type'; Code = '$c = [Contoso.Client.OldCredentials, Contoso.Client]::new($u, $p)'; Column = 6 }
+        @{ Description = 'a New-Object argument'; Code = '$c = New-Object Contoso.Client.OldCredentials($u, $p)'; Column = 17 }
+    ) {
+        $result = @(Invoke-TestScan $Code)
+        $result.Count | Should -Be 1
+        $result[0].RuleId | Should -Be 'TEST0006'
+        $result[0].Kind | Should -Be 'StringLiteral'
+        $result[0].Match | Should -Be 'OldCredentials'
+        $result[0].Column | Should -Be $Column
+    }
+
+    It 'points at the type literal, including the brackets' {
+        (Invoke-TestScan '$c = [Contoso.Client.OldCredentials]::new($u, $p)').GetExtent().Text | Should -Be '[Contoso.Client.OldCredentials]'
+    }
+
+    It 'does not flag other types, or the type in comments' {
+        @(Invoke-TestScan '$c = [Contoso.Client.TokenCredentials]::new($t)').Count | Should -Be 0
+        @(Invoke-TestScan '[string]$name = [int]$value').Count | Should -Be 0
+        @(Invoke-TestScan '# [Contoso.Client.OldCredentials]::new($u, $p)').Count | Should -Be 0
+    }
+
+    It 'reports a type inside an expandable string once, via the outer string' {
+        $result = @(Invoke-TestScan '$text = "user: $([Contoso.Client.OldCredentials]::new($u, $p).UserName)"')
+        $result.Count | Should -Be 1
+        $result[0].Column | Should -Be 9
+    }
+
+    It 'reports a type named twice in one type literal once' {
+        @(Invoke-TestScan '[System.Collections.Generic.Dictionary[OldCredentials, OldCredentials]]::new()').Count | Should -Be 1
+    }
+
+    It 'reports every type literal on a line' {
+        (Invoke-TestScan '[OldCredentials]$c = [OldCredentials]::new($u, $p)').Column | Should -Be @(1, 22)
+    }
+
+    It 'honours suppression comments' {
+        @(Invoke-TestScan '$c = [OldCredentials]::new($u, $p) # m365ds-ignore').Count | Should -Be 0
+        @(Invoke-TestScan '$c = [OldCredentials]$value # m365ds-ignore: TEST0006').Count | Should -Be 0
+        @(Invoke-TestScan '$c = [OldCredentials]::new($u, $p) # m365ds-ignore: TEST0005').Count | Should -Be 1
+        (Invoke-TestScan "# m365ds-ignore-next-line`n[OldCredentials]::new()`n[OldCredentials]::new()").Line | Should -Be 3
+        @(Invoke-TestScan "# m365ds-ignore-file: TEST0006`n[OldCredentials]::new()`n[OldCredentials]`$value").Count | Should -Be 0
+    }
+
+    It 'still finds a type literal in code with syntax errors' {
+        (Invoke-TestScan '$c = [OldCredentials' -Extra @{ WarningAction = 'SilentlyContinue' }).RuleId | Should -Be 'TEST0006'
+    }
+}
+
 Describe 'Suppression comments' {
     It 'suppresses all rules on the same line' {
         @(Invoke-TestScan 'Get-LegacyUser # m365ds-ignore').Count | Should -Be 0
