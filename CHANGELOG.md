@@ -7,6 +7,19 @@ Rule database changes (new or corrected rules) are listed under **Rules**.
 
 ## [Unreleased]
 
+### Rules
+
+- Added EXO0018: Exchange Web Services (`outlook.office365.com/EWS/`) is being switched off, final shutdown on April 1, 2027.
+- Added EXO0019 and EXO0020: `-Credential` is being removed from `Connect-ExchangeOnline` and `Connect-IPPSSession` in module versions released from December 2026.
+- Added MGSDK0003, MGSDK0004 and MGSDK0005: the PIM iteration 1 and 2 APIs (`*-MgBetaPrivilegedAccess*`, `*-MgBetaPrivilegedRole*` and the `/beta/privilegedAccess` and `/beta/privilegedRoles` endpoints) are retired.
+- Added TEAMS0004: the `*-CsTeamsShiftsConnection*` cmdlets are retired.
+- Added TEAMS0005 to TEAMS0007: `Get-CsOnlineVoiceUser`, `Set-CsOnlineVoiceUser` and `Get-CsOnlineTelephoneNumber` are deprecated.
+- Added TEAMS0008 to TEAMS0015: cmdlets removed in MicrosoftTeams 4.6.0, for example `New-CsOnlineAudioFile` and `*-CsOnlineApplicationEndpoint`.
+- Added SPO0003: the Azure ACS token endpoint (`accounts.accesscontrol.windows.net`) no longer works for SharePoint Online.
+- Added SPO0004: `SharePointOnlineCredentials` uses the retired IDCRL sign-in.
+- Updated EXO0017: Microsoft moved the default switch-off of SMTP AUTH Basic authentication from December 2026 to the end of January 2027.
+- Updated EXO0016: added the retirement date (April 8, 2026).
+
 ## [0.3.0] - 2026-10-17
 
 ### Added
