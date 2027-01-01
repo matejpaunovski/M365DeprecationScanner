@@ -1,7 +1,7 @@
 {
   "$schema": "./deprecations.schema.json",
   "schemaVersion": 1,
-  "lastUpdated": "2026-10-16",
+  "lastUpdated": "2027-01-01",
   "rules": [
     {
       "id": "MSOL0001",
@@ -2335,10 +2335,11 @@
       "pattern": "reportingwebservice/reporting\\.svc/MessageTrace",
       "area": "ExchangeOnline",
       "status": "Deprecated",
+      "retirementDate": "2026-04-08",
       "title": "Message trace via the legacy Reporting Web Service is deprecated.",
       "replacement": "Get-MessageTraceV2 / Get-MessageTraceDetailV2 or the Microsoft Graph message trace API",
       "replacementModule": "ExchangeOnlineManagement",
-      "notes": "Microsoft scheduled the deprecation of legacy Message Trace support in the Reporting Webservice for April 8, 2026 (worldwide). The new message trace is not available through the Reporting Webservice.",
+      "notes": "Microsoft scheduled the end of legacy Message Trace support in the Reporting Webservice for April 8, 2026 (worldwide); government clouds follow a separate timeline. The new message trace is not available through the Reporting Webservice.",
       "sources": [
         "https://techcommunity.microsoft.com/blog/exchange/announcing-general-availability-ga-of-the-new-message-trace-in-exchange-online/4420243"
       ]
@@ -2352,10 +2353,62 @@
       "title": "SMTP AUTH client submission with Basic authentication to Exchange Online is being retired.",
       "replacement": "Microsoft Graph sendMail (Send-MgUserMail) or SMTP AUTH with OAuth 2.0",
       "replacementModule": "Microsoft.Graph.Users.Actions",
-      "notes": "Basic auth for SMTP AUTH is disabled by default for existing tenants at the end of December 2026 (admins can re-enable); the final removal date will be announced in H2 2027. OAuth (XOAUTH2) connections are not affected.",
+      "notes": "Basic auth for SMTP AUTH is disabled by default for existing tenants in a gradual rollout starting at the end of January 2027. Admins can exempt up to 50 mailboxes until March 31, 2027 (https://aka.ms/SMTPBasicAuthDiag); the final removal date will be announced in H2 2027. OAuth (XOAUTH2) connections are not affected.",
       "sources": [
-        "https://techcommunity.microsoft.com/blog/exchange/updated-exchange-online-smtp-auth-basic-authentication-deprecation-timeline/4489835",
+        "https://techcommunity.microsoft.com/blog/exchange/exchange-online-smtp-auth-basic-authentication-deprecation-timeline/4489835",
+        "https://techcommunity.microsoft.com/blog/exchange/reminder-smtp-auth-basic-authentication-will-be-disabled-by-default-soon/4583078",
         "https://learn.microsoft.com/en-us/exchange/clients-and-mobile-in-exchange-online/deprecation-of-basic-authentication-exchange-online"
+      ]
+    },
+    {
+      "id": "EXO0018",
+      "kind": "StringLiteral",
+      "pattern": "outlook\\.office(365)?\\.com/EWS/",
+      "area": "ExchangeOnline",
+      "status": "Deprecated",
+      "retirementDate": "2027-04-01",
+      "title": "Exchange Web Services (EWS) in Exchange Online is being switched off.",
+      "replacement": "Microsoft Graph (https://graph.microsoft.com)",
+      "notes": "Microsoft started disabling EWS tenant by tenant in October 2026. Until the final shutdown on April 1, 2027 admins can re-enable it for listed apps (EWSEnabled and EWSAllowedAppIDs). EWS in on-premises Exchange Server is not affected.",
+      "sources": [
+        "https://learn.microsoft.com/en-us/exchange/clients-and-mobile-in-exchange-online/deprecation-of-ews-exchange-online",
+        "https://techcommunity.microsoft.com/blog/exchange/exchange-online-ews-your-time-is-almost-up/4492361"
+      ]
+    },
+    {
+      "id": "EXO0019",
+      "kind": "Parameter",
+      "pattern": "Credential",
+      "command": "Connect-ExchangeOnline",
+      "area": "ExchangeOnline",
+      "module": "ExchangeOnlineManagement",
+      "status": "Deprecated",
+      "retirementDate": "2026-12",
+      "title": "Connect-ExchangeOnline -Credential (username and password) is being removed.",
+      "replacement": "Connect-ExchangeOnline with app-only authentication (-AppId -CertificateThumbprint -Organization), -ManagedIdentity or interactive sign-in (-UserPrincipalName)",
+      "replacementModule": "ExchangeOnlineManagement",
+      "notes": "New ExchangeOnlineManagement versions released from December 2026 no longer have the parameter. It relies on the ROPC sign-in flow, which supports neither MFA nor Conditional Access. Older module versions keep working only until Microsoft turns ROPC off on the server side (no date yet).",
+      "sources": [
+        "https://techcommunity.microsoft.com/blog/exchange/deprecation-of-the--credential-parameter-in-exchange-online-powershell/4494584",
+        "https://learn.microsoft.com/en-us/powershell/exchange/app-only-auth-powershell-v2?view=exchange-ps"
+      ]
+    },
+    {
+      "id": "EXO0020",
+      "kind": "Parameter",
+      "pattern": "Credential",
+      "command": "Connect-IPPSSession",
+      "area": "ExchangeOnline",
+      "module": "ExchangeOnlineManagement",
+      "status": "Deprecated",
+      "retirementDate": "2026-12",
+      "title": "Connect-IPPSSession -Credential (username and password) is being removed.",
+      "replacement": "Connect-IPPSSession with app-only authentication (-AppId -CertificateThumbprint -Organization) or interactive sign-in (-UserPrincipalName)",
+      "replacementModule": "ExchangeOnlineManagement",
+      "notes": "New ExchangeOnlineManagement versions released from December 2026 no longer have the parameter. It relies on the ROPC sign-in flow, which supports neither MFA nor Conditional Access. Older module versions keep working only until Microsoft turns ROPC off on the server side (no date yet).",
+      "sources": [
+        "https://techcommunity.microsoft.com/blog/exchange/deprecation-of-the--credential-parameter-in-exchange-online-powershell/4494584",
+        "https://learn.microsoft.com/en-us/powershell/exchange/app-only-auth-powershell-v2?view=exchange-ps"
       ]
     },
     {
@@ -2496,6 +2549,54 @@
       ]
     },
     {
+      "id": "MGSDK0003",
+      "kind": "Command",
+      "pattern": "*-MgBetaPrivilegedAccess*",
+      "area": "MicrosoftGraph",
+      "module": "Microsoft.Graph.Beta.Identity.Governance",
+      "status": "Retired",
+      "retirementDate": "2026-10-28",
+      "title": "This cmdlet calls the retired PIM iteration 2 API (/beta/privilegedAccess).",
+      "replacement": "PIM iteration 3: *-MgRoleManagementDirectoryRole*Schedule* (Entra roles), *-MgIdentityGovernancePrivilegedAccessGroup* (groups) or *-AzRoleEligibilitySchedule* / *-AzRoleAssignmentSchedule* (Azure resources)",
+      "replacementModule": "Microsoft.Graph.Identity.Governance",
+      "notes": "PIM iteration 2 stopped returning data on October 28, 2026. Azure resource roles moved to Azure Resource Manager (Az.Resources); resources no longer need to be registered first.",
+      "sources": [
+        "https://learn.microsoft.com/en-us/entra/id-governance/privileged-identity-management/pim-apis",
+        "https://learn.microsoft.com/en-us/graph/api/resources/privilegedidentitymanagement-root?view=graph-rest-beta"
+      ]
+    },
+    {
+      "id": "MGSDK0004",
+      "kind": "Command",
+      "pattern": "*-MgBetaPrivilegedRole*",
+      "area": "MicrosoftGraph",
+      "module": "Microsoft.Graph.Beta.Identity.Governance",
+      "status": "Retired",
+      "retirementDate": "2021-06",
+      "title": "This cmdlet calls the retired PIM iteration 1 API (/beta/privilegedRoles).",
+      "replacement": "PIM iteration 3: *-MgRoleManagementDirectoryRole*Schedule* (e.g. Get-MgRoleManagementDirectoryRoleEligibilitySchedule)",
+      "replacementModule": "Microsoft.Graph.Identity.Governance",
+      "notes": "PIM iteration 1 only supported Microsoft Entra roles and was retired in June 2021.",
+      "sources": [
+        "https://learn.microsoft.com/en-us/entra/id-governance/privileged-identity-management/pim-apis"
+      ]
+    },
+    {
+      "id": "MGSDK0005",
+      "kind": "StringLiteral",
+      "pattern": "\\bbeta/privileged(Access|Roles)\\b",
+      "area": "MicrosoftGraph",
+      "status": "Retired",
+      "retirementDate": "2026-10-28",
+      "title": "The PIM iteration 1 and 2 endpoints in Microsoft Graph beta are retired.",
+      "replacement": "/v1.0/roleManagement/directory (Entra roles), /v1.0/identityGovernance/privilegedAccess/group (groups) or the Azure Resource Manager PIM API (Azure resources)",
+      "notes": "/beta/privilegedAccess (iteration 2) stopped returning data on October 28, 2026; /beta/privilegedRoles (iteration 1) was retired in June 2021.",
+      "sources": [
+        "https://learn.microsoft.com/en-us/entra/id-governance/privileged-identity-management/pim-apis",
+        "https://learn.microsoft.com/en-us/graph/api/resources/privilegedidentitymanagement-root?view=graph-rest-beta"
+      ]
+    },
+    {
       "id": "TEAMS0001",
       "kind": "Module",
       "pattern": "SkypeOnlineConnector",
@@ -2543,6 +2644,206 @@
       ]
     },
     {
+      "id": "TEAMS0004",
+      "kind": "Command",
+      "pattern": "*-CsTeamsShiftsConnection*",
+      "area": "Teams",
+      "module": "MicrosoftTeams",
+      "status": "Retired",
+      "retirementDate": "2025-12-07",
+      "title": "The Teams Shifts connection cmdlets are retired together with the Microsoft-managed Shifts connectors.",
+      "replacement": "Custom integration with the Shifts (schedule) APIs in Microsoft Graph",
+      "notes": "Microsoft retired its managed Shifts connectors on December 7, 2025 and removed the cmdlets in MicrosoftTeams 7.9.0 (July 2026).",
+      "sources": [
+        "https://learn.microsoft.com/en-us/microsoftteams/teams-powershell-release-notes",
+        "https://learn.microsoft.com/en-us/microsoft-365/frontline/shifts-connectors?view=o365-worldwide"
+      ]
+    },
+    {
+      "id": "TEAMS0005",
+      "kind": "Command",
+      "pattern": "Get-CsOnlineVoiceUser",
+      "area": "Teams",
+      "module": "MicrosoftTeams",
+      "status": "Deprecated",
+      "title": "Get-CsOnlineVoiceUser is no longer supported in the commercial and GCC clouds.",
+      "replacement": "Get-CsOnlineUser (with Get-CsPhoneNumberAssignment for locations)",
+      "replacementModule": "MicrosoftTeams",
+      "notes": "The cmdlet page maps every parameter and output field to its replacement. Get-CsOnlineUser returns the number in LineUri (tel:+...).",
+      "sources": [
+        "https://learn.microsoft.com/en-us/powershell/module/microsoftteams/get-csonlinevoiceuser",
+        "https://learn.microsoft.com/en-us/microsoftteams/teams-powershell-supported-versions"
+      ]
+    },
+    {
+      "id": "TEAMS0006",
+      "kind": "Command",
+      "pattern": "Set-CsOnlineVoiceUser",
+      "area": "Teams",
+      "module": "MicrosoftTeams",
+      "status": "Deprecated",
+      "title": "Set-CsOnlineVoiceUser is deprecated.",
+      "replacement": "Set-CsPhoneNumberAssignment / Remove-CsPhoneNumberAssignment",
+      "replacementModule": "MicrosoftTeams",
+      "notes": "Set-CsPhoneNumberAssignment also needs the number type (-PhoneNumberType, called -NumberType since MicrosoftTeams 7.9.0). Use Remove-CsPhoneNumberAssignment instead of -TelephoneNumber $null.",
+      "sources": [
+        "https://learn.microsoft.com/en-us/powershell/module/microsoftteams/set-csonlinevoiceuser",
+        "https://learn.microsoft.com/en-us/powershell/module/microsoftteams/set-csphonenumberassignment"
+      ]
+    },
+    {
+      "id": "TEAMS0007",
+      "kind": "Command",
+      "pattern": "Get-CsOnlineTelephoneNumber",
+      "area": "Teams",
+      "module": "MicrosoftTeams",
+      "status": "Deprecated",
+      "title": "Get-CsOnlineTelephoneNumber is deprecated.",
+      "replacement": "Get-CsPhoneNumberAssignment",
+      "replacementModule": "MicrosoftTeams",
+      "notes": "In GCC High and DoD use Get-CsHybridTelephoneNumber.",
+      "sources": [
+        "https://learn.microsoft.com/en-us/powershell/module/microsoftteams/get-csonlinetelephonenumber",
+        "https://learn.microsoft.com/en-us/microsoftteams/teams-powershell-supported-versions"
+      ]
+    },
+    {
+      "id": "TEAMS0008",
+      "kind": "Command",
+      "pattern": "Get-CsOnlineDialInConferencingUserInfo",
+      "area": "Teams",
+      "module": "MicrosoftTeams",
+      "status": "Retired",
+      "retirementDate": "2022-07",
+      "title": "Get-CsOnlineDialInConferencingUserInfo was removed from the MicrosoftTeams module.",
+      "replacement": "Get-CsOnlineDialInConferencingUser",
+      "replacementModule": "MicrosoftTeams",
+      "notes": "Removed from the module in MicrosoftTeams 4.6.0 (July 2022).",
+      "sources": [
+        "https://learn.microsoft.com/en-us/microsoftteams/teams-powershell-supported-versions",
+        "https://learn.microsoft.com/en-us/microsoftteams/teams-powershell-release-notes"
+      ]
+    },
+    {
+      "id": "TEAMS0009",
+      "kind": "Command",
+      "pattern": "Get-CsOnlineDialInConferencingUserState",
+      "area": "Teams",
+      "module": "MicrosoftTeams",
+      "status": "Retired",
+      "retirementDate": "2022-07",
+      "title": "Get-CsOnlineDialInConferencingUserState was removed from the MicrosoftTeams module.",
+      "replacement": "Get-CsOnlineDialInConferencingUser",
+      "replacementModule": "MicrosoftTeams",
+      "notes": "Removed from the module in MicrosoftTeams 4.6.0 (July 2022).",
+      "sources": [
+        "https://learn.microsoft.com/en-us/microsoftteams/teams-powershell-supported-versions",
+        "https://learn.microsoft.com/en-us/microsoftteams/teams-powershell-release-notes"
+      ]
+    },
+    {
+      "id": "TEAMS0010",
+      "kind": "Command",
+      "pattern": "Enable-CsOnlineDialInConferencingUser",
+      "area": "Teams",
+      "module": "MicrosoftTeams",
+      "status": "Retired",
+      "retirementDate": "2022-07",
+      "title": "Enable-CsOnlineDialInConferencingUser was removed from the MicrosoftTeams module.",
+      "replacement": "Assign the Audio Conferencing license (e.g. Set-MgUserLicense)",
+      "replacementModule": "Microsoft.Graph.Users.Actions",
+      "notes": "Removed from the module in MicrosoftTeams 4.6.0 (July 2022).",
+      "sources": [
+        "https://learn.microsoft.com/en-us/microsoftteams/teams-powershell-supported-versions",
+        "https://learn.microsoft.com/en-us/microsoftteams/teams-powershell-release-notes"
+      ]
+    },
+    {
+      "id": "TEAMS0011",
+      "kind": "Command",
+      "pattern": "Disable-CsOnlineDialInConferencingUser",
+      "area": "Teams",
+      "module": "MicrosoftTeams",
+      "status": "Retired",
+      "retirementDate": "2022-07",
+      "title": "Disable-CsOnlineDialInConferencingUser was removed from the MicrosoftTeams module.",
+      "replacement": "Remove the Audio Conferencing license (e.g. Set-MgUserLicense)",
+      "replacementModule": "Microsoft.Graph.Users.Actions",
+      "notes": "Removed from the module in MicrosoftTeams 4.6.0 (July 2022).",
+      "sources": [
+        "https://learn.microsoft.com/en-us/microsoftteams/teams-powershell-supported-versions",
+        "https://learn.microsoft.com/en-us/microsoftteams/teams-powershell-release-notes"
+      ]
+    },
+    {
+      "id": "TEAMS0012",
+      "kind": "Command",
+      "pattern": "New-CsOnlineAudioFile",
+      "area": "Teams",
+      "module": "MicrosoftTeams",
+      "status": "Retired",
+      "retirementDate": "2022-07",
+      "title": "New-CsOnlineAudioFile was removed from the MicrosoftTeams module.",
+      "replacement": "Import-CsOnlineAudioFile",
+      "replacementModule": "MicrosoftTeams",
+      "notes": "Removed from the module in MicrosoftTeams 4.6.0 (July 2022).",
+      "sources": [
+        "https://learn.microsoft.com/en-us/microsoftteams/teams-powershell-supported-versions",
+        "https://learn.microsoft.com/en-us/microsoftteams/teams-powershell-release-notes"
+      ]
+    },
+    {
+      "id": "TEAMS0013",
+      "kind": "Command",
+      "pattern": "*-CsOnlineApplicationEndpoint",
+      "area": "Teams",
+      "module": "MicrosoftTeams",
+      "status": "Retired",
+      "retirementDate": "2022-07",
+      "title": "The CsOnlineApplicationEndpoint cmdlets were removed from the MicrosoftTeams module.",
+      "replacement": "*-CsOnlineApplicationInstance (e.g. Get-CsOnlineApplicationInstance)",
+      "replacementModule": "MicrosoftTeams",
+      "notes": "Removed from the module in MicrosoftTeams 4.6.0 (July 2022). Assign phone numbers with Set-CsPhoneNumberAssignment.",
+      "sources": [
+        "https://learn.microsoft.com/en-us/microsoftteams/teams-powershell-supported-versions",
+        "https://learn.microsoft.com/en-us/microsoftteams/teams-powershell-release-notes"
+      ]
+    },
+    {
+      "id": "TEAMS0014",
+      "kind": "Command",
+      "pattern": "*-CsOnlineTelephoneNumberInventory*",
+      "area": "Teams",
+      "module": "MicrosoftTeams",
+      "status": "Retired",
+      "retirementDate": "2022-07",
+      "title": "The CsOnlineTelephoneNumberInventory cmdlets were removed from the MicrosoftTeams module.",
+      "replacement": "New-CsOnlineTelephoneNumberOrder",
+      "replacementModule": "MicrosoftTeams",
+      "notes": "Removed from the module in MicrosoftTeams 4.6.0 (July 2022). Searching, reserving and buying numbers is now one order workflow.",
+      "sources": [
+        "https://learn.microsoft.com/en-us/microsoftteams/teams-powershell-supported-versions",
+        "https://learn.microsoft.com/en-us/microsoftteams/teams-powershell-release-notes"
+      ]
+    },
+    {
+      "id": "TEAMS0015",
+      "kind": "Command",
+      "pattern": "Test-CsOnlineLisCivicAddress",
+      "area": "Teams",
+      "module": "MicrosoftTeams",
+      "status": "Retired",
+      "retirementDate": "2022-07",
+      "title": "Test-CsOnlineLisCivicAddress was removed from the MicrosoftTeams module.",
+      "replacement": "New-CsOnlineLisCivicAddress",
+      "replacementModule": "MicrosoftTeams",
+      "notes": "Removed from the module in MicrosoftTeams 4.6.0 (July 2022). The validation now happens in New-CsOnlineLisCivicAddress.",
+      "sources": [
+        "https://learn.microsoft.com/en-us/microsoftteams/teams-powershell-supported-versions",
+        "https://learn.microsoft.com/en-us/microsoftteams/teams-powershell-release-notes"
+      ]
+    },
+    {
       "id": "SPO0001",
       "kind": "Module",
       "pattern": "SharePointPnPPowerShellOnline",
@@ -2574,6 +2875,37 @@
       "sources": [
         "https://learn.microsoft.com/en-us/sharepoint/dev/sp-add-ins/retirement-announcement-for-azure-acs",
         "https://learn.microsoft.com/en-us/sharepoint/dev/solution-guidance/security-apponly-azureacs"
+      ]
+    },
+    {
+      "id": "SPO0003",
+      "kind": "StringLiteral",
+      "pattern": "accounts\\.accesscontrol\\.windows\\.net",
+      "area": "SharePoint",
+      "status": "Retired",
+      "retirementDate": "2026-04-02",
+      "title": "Azure ACS token endpoint (accounts.accesscontrol.windows.net) no longer works for SharePoint Online.",
+      "replacement": "Microsoft Entra ID token (https://login.microsoftonline.com) for an app registration with certificate",
+      "notes": "Azure ACS stopped working for existing SharePoint Online tenants on April 2, 2026 (new tenants since Nov 1, 2024). App-only access to SharePoint with Entra ID needs a certificate, not a client secret. SharePoint Server on-premises is not affected.",
+      "sources": [
+        "https://learn.microsoft.com/en-us/sharepoint/dev/sp-add-ins/retirement-announcement-for-azure-acs",
+        "https://learn.microsoft.com/en-us/sharepoint/dev/solution-guidance/security-apponly-azuread"
+      ]
+    },
+    {
+      "id": "SPO0004",
+      "kind": "StringLiteral",
+      "pattern": "\\bSharePointOnlineCredentials\\b",
+      "area": "SharePoint",
+      "status": "Retired",
+      "retirementDate": "2026-05-01",
+      "title": "SharePointOnlineCredentials uses the retired IDCRL sign-in, which no longer works in SharePoint Online.",
+      "replacement": "Microsoft Entra ID authentication, e.g. Connect-PnPOnline or Connect-SPOService with an app registration and certificate",
+      "replacementModule": "PnP.PowerShell",
+      "notes": "Legacy username/password sign-in (IDCRL) was blocked by default from mid-February 2026 and fully retired on May 1, 2026; it cannot be re-enabled. Applies to CSOM scripts that create a Microsoft.SharePoint.Client.SharePointOnlineCredentials object.",
+      "sources": [
+        "https://techcommunity.microsoft.com/blog/microsoftmissioncriticalblog/legacy-sharepoint-authentication-idcrl-is-retiring-%E2%80%94-what-to-do-before-may-1-202/4499131",
+        "https://learn.microsoft.com/en-us/sharepoint/dev/solution-guidance/security-apponly-azuread"
       ]
     },
     {
