@@ -7,6 +7,8 @@ Rule database changes (new or corrected rules) are listed under **Rules**.
 
 ## [Unreleased]
 
+## [0.4.0] - 2027-01-01
+
 ### Rules
 
 - Added EXO0018: Exchange Web Services (`outlook.office365.com/EWS/`) is being switched off, final shutdown on April 1, 2027.
@@ -63,7 +65,8 @@ Rule database changes (new or corrected rules) are listed under **Rules**.
 
 - Initial rule database covering MSOnline, AzureAD/AzureADPreview, Exchange Online, Azure AD Graph, AzureRM, Microsoft Graph PowerShell SDK, Teams and SharePoint. See [docs/rules.md](docs/rules.md).
 
-[Unreleased]: https://github.com/matejpaunovski/M365DeprecationScanner/compare/v0.3.0...HEAD
+[Unreleased]: https://github.com/matejpaunovski/M365DeprecationScanner/compare/v0.4.0...HEAD
+[0.4.0]: https://github.com/matejpaunovski/M365DeprecationScanner/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/matejpaunovski/M365DeprecationScanner/compare/v0.2.1...v0.3.0
 [0.2.1]: https://github.com/matejpaunovski/M365DeprecationScanner/compare/v0.2.0...v0.2.1
 [0.2.0]: https://github.com/matejpaunovski/M365DeprecationScanner/compare/v0.1.0...v0.2.0
