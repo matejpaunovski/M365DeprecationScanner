@@ -139,7 +139,7 @@ Only literal names are found. `Import-Module $name` cannot be resolved without r
 
 ### StringLiteral
 
-Matches a .NET regular expression against every string in the script, for example URLs. Comments are ignored. In JSON, escape backslashes: `\.` becomes `\\.`.
+Matches a .NET regular expression against every string in the script, for example URLs, and against every type name in square brackets, for example `[Some.Type]`. Comments are ignored. In JSON, escape backslashes: `\.` becomes `\\.`.
 
 ```json
 {
@@ -157,6 +157,23 @@ Matches a .NET regular expression against every string in the script, for exampl
 ```
 
 This finds `'https://api-old.contoso.com/users'` and `"https://legacy-api.contoso.com/$tenant"`. Keep the regex specific. A loose pattern like `contoso` would flag half your scripts.
+
+To find a retired .NET class, use its name as the pattern:
+
+```json
+{
+  "id": "CONTOSO0006",
+  "kind": "StringLiteral",
+  "pattern": "\\bContosoPasswordCredentials\\b",
+  "area": "Other",
+  "status": "Retired",
+  "title": "ContosoPasswordCredentials no longer works.",
+  "replacement": "Contoso.Client.TokenCredentials",
+  "sources": ["https://wiki.contoso.com/it/api/v2-migration"]
+}
+```
+
+This finds `New-Object Contoso.Client.ContosoPasswordCredentials($u, $p)`, `[Contoso.Client.ContosoPasswordCredentials]::new($u, $p)`, casts such as `[Contoso.Client.ContosoPasswordCredentials]$value` and typed parameters. The regex sees the type name as it is written in the script, without the square brackets. Leave the namespace out of the pattern, as above, so that scripts with `using namespace Contoso.Client` are found too.
 
 ## Rule ids must be unique
 

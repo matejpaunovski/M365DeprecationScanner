@@ -58,6 +58,16 @@
       "title": "old-api.example.com will be retired.",
       "replacement": "new-api.example.com",
       "sources": ["https://example.com/old-api"]
+    },
+    {
+      "id": "TEST0006",
+      "kind": "StringLiteral",
+      "pattern": "\\bOldCredentials\\b",
+      "area": "Other",
+      "status": "Retired",
+      "title": "Contoso.Client.OldCredentials is retired.",
+      "replacement": "Contoso.Client.TokenCredentials",
+      "sources": ["https://example.com/old-credentials"]
     }
   ]
 }
